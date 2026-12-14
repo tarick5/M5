@@ -1,25 +1,12 @@
-import express from 'express';
-
+import express from "express";
 const app = express();
-const port = process.env.PORT || 3000;
-let proximoId = 3;
-let mensagens = [
-    { id: 1, autor: 'Leonor', texto: 'Boa sessão de estudo a todos!' },
-    { id: 2, autor: 'Rui', texto: 'Hoje pratiquei as rotas do Express.' }
-];
-
 app.use(express.json());
-app.use(express.static('public'));
-
-app.get('/api/mensagens', (requisicao, resposta) => resposta.json(mensagens));
-
-app.post('/api/mensagens', (requisicao, resposta) => {
-    const autor = requisicao.body?.autor?.trim();
-    const texto = requisicao.body?.texto?.trim();
-    if (!autor || !texto) return resposta.status(400).json({ erro: 'Autor e mensagem são obrigatórios.' });
-    const mensagem = { id: proximoId++, autor: autor.slice(0, 40), texto: texto.slice(0, 240) };
-    mensagens = [mensagem, ...mensagens];
-    return resposta.status(201).json(mensagem);
-});
-
-app.listen(port, () => console.log(`Mural disponível em http://localhost:${port}`));
+app.get("/api/status", (req, res) =>
+  res.status(200).json({ status: "online", module: "M05", exercise: "ex05" }),
+);
+app.get("/api/hello", (req, res) =>
+  res.status(200).json({ message: "Olá, Express!" }),
+);
+app.use((req, res) => res.status(404).json({ error: "Rota não encontrada." }));
+const port = Number(process.env.PORT) || 3000;
+app.listen(port, () => console.log(`API em http://localhost:${port}`));
